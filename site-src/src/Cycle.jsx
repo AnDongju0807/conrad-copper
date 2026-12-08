@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useMotion } from './lib/motion.jsx'
 import { Kicker, SPRING } from './ui.jsx'
 import { ModelAfter } from './Sections.jsx'
+import CycleLoopFigure from './CycleLoopFigure.jsx'
 
 const CycleScene3D = lazy(() => import('./scenes/CycleScene3D.jsx'))
 
@@ -55,22 +56,11 @@ const Intro = () => (
   </>
 )
 
-/* ---------------- read mode: the cycle as a static figure ---------------- */
+/* ---------------- read mode: intro only; the motion cards below carry the figure ---------------- */
 function CycleStatic() {
   return (
     <div className="wrap">
       <Intro />
-      <figure className="cyc-static">
-        <ol className="cyc-grid">
-          {STEPS.map((s, i) => (
-            <li key={s.id} className={'cyc-card' + (i === 3 ? ' accent' : '')}>
-              <div className="cyc-thumb"><StepImg s={s} /><span className="cyc-no">{i + 1} · {s.id}</span></div>
-              <div className="cyc-body"><h3>{s.title}</h3><p>{s.text}</p></div>
-            </li>
-          ))}
-        </ol>
-        <div className="cyc-pill"><b>THE RESIN NEVER LEAVES</b><span>only the protein layer is renewed, cycle after cycle</span></div>
-      </figure>
     </div>
   )
 }
@@ -182,6 +172,7 @@ export default function Cycle() {
   return (
     <section className="scene cycle" id="model" data-scene="model">
       {cinema ? <CycleCinema /> : <CycleStatic />}
+      <CycleLoopFigure />
       <ModelAfter />
     </section>
   )

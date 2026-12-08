@@ -5,10 +5,9 @@ import { resolve } from 'node:path'
 
 const root = import.meta.dirname
 
-// The build is written straight into the repository root, because GitHub Pages
-// serves this repository from the root of main with no build step.
-// Only index.html and assets/build/ are produced; everything else at the root
-// (assets/images, classic/, README) is left alone.
+// The build writes index.html and assets/build/ one level up, at the repository
+// root, next to assets/images/. On GitLab, .gitlab-ci.yml runs this build and
+// publishes the result with GitLab Pages; nothing generated needs committing.
 export default defineConfig({
   base: './',
   publicDir: false,

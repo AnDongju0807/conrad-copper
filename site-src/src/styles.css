@@ -474,6 +474,8 @@ tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--patina-b); }
 /* --------------------------------------------------------------- reduced motion safety net */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-  html[data-mode='read'] *, html[data-mode='read'] *::before, html[data-mode='read'] *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  html[data-mode='read'] *:not(.lc.play *), html[data-mode='read'] *:not(.lc.play *)::before, html[data-mode='read'] *:not(.lc.play *)::after { animation: none !important; transition-duration: 0.01ms !important; }
+  /* the motion cards stay still until the visitor presses Play */
+  .lc:not(.play) .fx { display: none !important; }
 }
-html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
+html.paused *:not(.lc.play *), html.paused *:not(.lc.play *)::before, html.paused *:not(.lc.play *)::after { animation-play-state: paused !important; }

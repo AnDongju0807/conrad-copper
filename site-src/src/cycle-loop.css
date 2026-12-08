@@ -1,0 +1,273 @@
+/* Original site's Figure 1 motion cards (lc- prefix), ported from the classic page.
+   Reduced-motion and global-pause exemptions for .lc.play live in styles.css. */
+.lc-wrap { padding-top: clamp(60px, 8vw, 110px); }
+.is-read .lc-wrap, html[data-mode='read'] .lc-wrap { padding-top: 34px; }
+  .lc{position:relative;margin:0}
+  .lc-stage{position:relative;padding-bottom:104px}
+  .lc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+  .lc-card{
+    position:relative;background:#1A1512;border:1px solid #382E26;border-radius:16px;
+    transition:transform .45s var(--ease),border-color .45s,box-shadow .45s;
+  }
+  .lc-card:hover{transform:translateY(-6px);border-color:#6B5542;box-shadow:0 22px 48px -24px #000}
+  .lc-card.accent{border-color:#2E7A72}
+  .lc-card.accent:hover{border-color:#3FA096;box-shadow:0 22px 48px -24px rgba(0,0,0,.9)}
+  .lc-thumb{position:relative;aspect-ratio:1/1;overflow:hidden;background:#0E0C0A;
+    border-radius:15px 15px 0 0}
+  .lc-thumb img{width:100%;height:100%;object-fit:cover;display:block;
+    transform:scale(1.04);transition:transform 1.3s var(--ease)}
+  .lc-card:hover .lc-thumb img{transform:scale(1.11)}
+  .lc-thumb::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to top,#1A1512 2%,rgba(26,21,18,.55) 26%,transparent 56%)}
+  .lc-no{position:absolute;left:15px;top:13px;z-index:2;font-size:.66rem;font-weight:700;
+    letter-spacing:.17em;color:#D98C4A;text-shadow:0 1px 12px #000}
+  .lc-card.accent .lc-no{color:#7FD3C9}
+  .lc-body{position:relative;z-index:2;padding:0 18px 20px;margin-top:-30px}
+  .lc-body h3{color:#fff;font-size:1rem;margin:0 0 6px;letter-spacing:-.01em}
+  .lc-body p{color:#9C8F84;font-size:.82rem;line-height:1.5;margin:0}
+  .lc-card.accent .lc-body p{color:#86C7C0}
+
+  /* ---------- hover motion overlays on the four renders ----------
+     Each .fx layer sits on top of its render, inside .lc-thumb, and its
+     children are positioned in PERCENT of the (square) thumb so they stay
+     pinned to the glassware no matter how wide the card gets.
+     At rest the layer is invisible AND its animations are paused, so four
+     idle cards cost nothing; hover (or focus, or any touch device) starts
+     them. Coordinates were read off the renders themselves:
+       card 1  liquid surface y=37%, pour stream x=50%
+       card 2  mesh nodes at (34,30) (59,42) (77,50) (51,73)
+       card 3  dropper tip y=28%, vial liquid surface y=70%, x 38-62%
+       card 4  liquid surface y=42%, pour stream x=50%            */
+  .fx{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+    opacity:0;transition:opacity .4s var(--ease)}
+  .fx i{position:absolute;display:block;animation-play-state:paused}
+  .lc-card:hover .fx,.lc-card:focus-within .fx{opacity:1}
+  .lc-card:hover .fx i,.lc-card:focus-within .fx i{animation-play-state:running}
+  @media (hover:none){
+    .fx{opacity:1}
+    .fx i{animation-play-state:running}
+  }
+
+  /* 1 + 4 — dilute copper solution pouring in */
+  /* screen-blended so it brightens the stream that is already in the render
+     instead of laying an opaque bar over it */
+  .fx .pour{top:0;border-radius:4px;filter:blur(2.2px);mix-blend-mode:screen;opacity:.8;
+    background-image:repeating-linear-gradient(180deg,
+      rgba(150,240,228,0) 0 5px,rgba(150,240,228,.55) 7px 13px,rgba(150,240,228,0) 15px 20px);
+    background-size:100% 20px;
+    animation:fxpour .45s linear infinite}
+  @keyframes fxpour{to{background-position:0 20px}}
+
+  .fx .surf{border-radius:50%;border:2px solid rgba(140,235,224,.85);
+    animation:fxripple 1.9s var(--ease) infinite}
+  .fx .surf.amber{border-color:rgba(246,176,104,.9)}
+  @keyframes fxripple{
+    0%{transform:scale(.2);opacity:0}
+    20%{opacity:.95}
+    100%{transform:scale(1.3);opacity:0}
+  }
+
+  .fx .bub{width:3%;height:3%;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.95),
+      rgba(140,235,224,.4) 58%,rgba(140,235,224,0) 72%);
+    animation:fxrise 2.5s linear infinite}
+  @keyframes fxrise{
+    0%{transform:scale(.35);opacity:0}
+    15%{opacity:1}
+    85%{opacity:.8}
+    100%{bottom:61%;transform:scale(1);opacity:0}
+  }
+
+  /* 2 — copper ions drifting in and snapping onto the protein mesh */
+  .fx .ion{width:4.2%;height:4.2%;border-radius:50%;
+    background:radial-gradient(circle closest-side at 34% 28%,
+      #FFE8C6 0%,#EDA256 30%,#C06E22 62%,#5E2F04 100%);
+    box-shadow:0 0 11px rgba(255,170,88,.9),inset 0 -1px 3px rgba(0,0,0,.5);
+    animation-duration:2.9s;animation-timing-function:cubic-bezier(.3,.72,.22,1);
+    animation-iteration-count:infinite}
+  .fx .i1{animation-name:fxcatch1}
+  .fx .i2{animation-name:fxcatch2;animation-delay:.5s}
+  .fx .i3{animation-name:fxcatch3;animation-delay:1s}
+  .fx .i4{animation-name:fxcatch4;animation-delay:1.5s}
+  @keyframes fxcatch1{
+    0%{left:4%;top:4%;transform:scale(.5);opacity:0}  14%{opacity:1}
+    56%{left:34%;top:30%;transform:scale(1)}
+    66%{left:34%;top:30%;transform:scale(1.4)}
+    78%{left:34%;top:30%;transform:scale(1)}
+    90%{left:34%;top:30%;opacity:1}
+    100%{left:34%;top:30%;transform:scale(1);opacity:0}
+  }
+  @keyframes fxcatch2{
+    0%{left:93%;top:11%;transform:scale(.5);opacity:0}  14%{opacity:1}
+    56%{left:59%;top:42%;transform:scale(1)}
+    66%{left:59%;top:42%;transform:scale(1.4)}
+    78%{left:59%;top:42%;transform:scale(1)}
+    90%{left:59%;top:42%;opacity:1}
+    100%{left:59%;top:42%;transform:scale(1);opacity:0}
+  }
+  @keyframes fxcatch3{
+    0%{left:99%;top:84%;transform:scale(.5);opacity:0}  14%{opacity:1}
+    56%{left:77%;top:50%;transform:scale(1)}
+    66%{left:77%;top:50%;transform:scale(1.4)}
+    78%{left:77%;top:50%;transform:scale(1)}
+    90%{left:77%;top:50%;opacity:1}
+    100%{left:77%;top:50%;transform:scale(1);opacity:0}
+  }
+  @keyframes fxcatch4{
+    0%{left:14%;top:97%;transform:scale(.5);opacity:0}  14%{opacity:1}
+    56%{left:51%;top:73%;transform:scale(1)}
+    66%{left:51%;top:73%;transform:scale(1.4)}
+    78%{left:51%;top:73%;transform:scale(1)}
+    90%{left:51%;top:73%;opacity:1}
+    100%{left:51%;top:73%;transform:scale(1);opacity:0}
+  }
+  .fx .node{width:5%;height:5%;border-radius:50%;margin:-2.5% 0 0 -2.5%;
+    border:1.5px solid rgba(127,211,201,.9);
+    animation:fxsnap 2.9s var(--ease) infinite}
+  @keyframes fxsnap{
+    0%,54%{transform:scale(.6);opacity:0}
+    62%{transform:scale(1.9);opacity:.95}
+    100%{transform:scale(3.4);opacity:0}
+  }
+
+  /* 3 — the recovered concentrate falling drop by drop */
+  .fx .drop{left:50%;width:8%;height:10%;margin-left:-4%;
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    background:radial-gradient(ellipse closest-side at 37% 26%,
+      #FFE2B4 0%,#F2A253 26%,#C56D21 58%,#7A3B06 100%);
+    box-shadow:0 0 20px rgba(240,150,65,.75);
+    animation:fxdrop 2.2s cubic-bezier(.45,0,.85,.5) infinite}
+  @keyframes fxdrop{
+    0%{top:25%;transform:scale(.3,.45);opacity:0}
+    16%{top:29%;transform:scale(1,.9);opacity:1}
+    68%{top:60%;transform:scale(.82,1.3);opacity:1}
+    84%{top:67%;transform:scale(1.25,.5);opacity:.3}
+    100%{top:67%;transform:scale(1.6,.2);opacity:0}
+  }
+
+  /* copper particles hopping between the cards */
+  @media (min-width:861px){
+    .lc-card:not(:last-child)::after{
+      content:"";position:absolute;right:-28px;top:38%;width:28px;height:2px;z-index:3;
+      background:linear-gradient(90deg,rgba(217,140,74,.12),rgba(217,140,74,.85));
+    }
+    .lc-card:not(:last-child)::before{
+      content:"";position:absolute;right:-27px;top:calc(38% - 5px);width:12px;height:12px;
+      border-radius:50%;z-index:4;
+      background:radial-gradient(circle at 35% 35%,#FBD9B4,#D98C4A 52%,rgba(176,106,50,0) 72%);
+      animation:cyhop 1.9s var(--ease) infinite;
+    }
+    .lc-card:nth-child(2)::before{animation-delay:.28s}
+    .lc-card:nth-child(3)::before{animation-delay:.56s}
+  }
+  @keyframes cyhop{
+    0%{transform:translateX(-10px) scale(.45);opacity:0}
+    22%{opacity:1}
+    78%{opacity:1}
+    100%{transform:translateX(27px) scale(.85);opacity:0}
+  }
+
+  /* the return loop: marching dashes running right → down → left → up */
+  .lc-loop{position:absolute;left:0;right:0;bottom:0;height:100px;pointer-events:none}
+  .lc-loop .ln{position:absolute;display:block}
+  .lc-loop .h{left:11.5%;right:11.5%;bottom:38px;height:2px;
+    background-image:repeating-linear-gradient(90deg,#3FA096 0 8px,transparent 8px 16px);
+    animation:marchx 1.4s linear infinite}
+  .lc-loop .vr{right:11.5%;bottom:38px;width:2px;height:50px;
+    background-image:repeating-linear-gradient(180deg,#3FA096 0 8px,transparent 8px 16px);
+    animation:marchdown 1.4s linear infinite}
+  .lc-loop .vl{left:11.5%;bottom:38px;width:2px;height:50px;
+    background-image:repeating-linear-gradient(180deg,#3FA096 0 8px,transparent 8px 16px);
+    animation:marchup 1.4s linear infinite}
+  .lc-loop .head{position:absolute;left:11.5%;bottom:88px;margin-left:-4px;
+    width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+    border-bottom:7px solid #3FA096}
+  @keyframes marchx{to{background-position:-16px 0}}
+  @keyframes marchdown{to{background-position:0 16px}}
+  @keyframes marchup{to{background-position:0 -16px}}
+
+  .lc-loop .track{position:absolute;left:11.5%;right:11.5%;bottom:34px;height:10px}
+  .lc-dot{position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#CFF4EF,#3FA096 55%,rgba(63,160,150,0) 72%);
+    animation:cyback 5.2s linear infinite}
+  .lc-dot.d2{animation-delay:-2.6s}
+  @keyframes cyback{0%{right:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{right:100%;opacity:0}}
+
+  .lc-pill{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+    background:#15393A;border:1px solid #2E7A72;border-radius:11px;padding:9px 20px;
+    text-align:center;white-space:nowrap}
+  .lc-pill b{display:block;color:#7FD3C9;font-size:.72rem;font-weight:700;letter-spacing:.15em}
+  .lc-pill span{display:block;color:#8FCCC5;font-size:.72rem;margin-top:2px}
+  /* ---------- the cycle in motion ----------
+     Scroll-in: the four cards rise one after another, then the connectors
+     and the return loop draw themselves in the direction the material moves
+     (down from card 4, back along the bottom, up into card 1).
+     Then a quiet spotlight walks the cycle: one card at a time plays its
+     render overlay (~2.9 s each), and after RELOAD the loop pill lights up
+     before the cycle starts again. Everything pauses off screen, in a
+     background tab, while the pointer is over the cards, or when the visitor
+     presses Pause. Under prefers-reduced-motion nothing moves until the
+     visitor presses Play.                                                 */
+  .lc-bar{display:flex;justify-content:flex-end;margin:-26px 0 12px}
+  .lc-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    font-family:inherit;font-size:.7rem;font-weight:600;line-height:1;letter-spacing:.12em;text-transform:uppercase;
+    color:#9C8F84;background:transparent;border:1px solid #382E26;border-radius:999px;
+    padding:7px 13px 7px 11px;transition:color .3s,border-color .3s}
+  .lc-toggle:hover,.lc-toggle:focus-visible{color:#F4EFEA;border-color:#6B5542}
+  .lc-toggle:focus-visible{outline:2px solid var(--copper-bright);outline-offset:2px}
+  .lc-toggle .ic{position:relative;width:8px;height:9px;display:inline-block}
+  .lc-toggle[aria-pressed="true"] .ic{width:3px;border-left:2.5px solid currentColor;border-right:2.5px solid currentColor}
+  .lc-toggle[aria-pressed="false"] .ic{width:0;height:0;border-left:8px solid currentColor;
+    border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+
+  .lc .lc-card{opacity:0;translate:0 26px;
+    transition:opacity .8s var(--ease),translate .8s var(--ease),
+      transform .45s var(--ease),border-color .45s,box-shadow .45s;
+    transition-delay:var(--rd,0s),var(--rd,0s),0s,0s,0s}
+  .lc .lc-card:nth-child(2){--rd:.12s}
+  .lc .lc-card:nth-child(3){--rd:.24s}
+  .lc .lc-card:nth-child(4){--rd:.36s}
+  .lc.in .lc-card{opacity:1;translate:none}
+
+  .lc .lc-loop .vr{transform:scaleY(0);transform-origin:50% 0;transition:transform .45s var(--ease) .9s}
+  .lc .lc-loop .h{transform:scaleX(0);transform-origin:100% 50%;transition:transform 1s var(--ease) 1.3s}
+  .lc .lc-loop .vl{transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s var(--ease) 2.2s}
+  .lc .lc-loop .head{opacity:0;transition:opacity .4s 2.55s}
+  .lc .lc-loop .track{opacity:0;transition:opacity .6s 2.6s}
+  .lc .lc-pill{opacity:0;translate:0 8px;
+    transition:opacity .7s var(--ease) 1.6s,translate .7s var(--ease) 1.6s,
+      border-color .6s,box-shadow .6s,background-color .6s}
+  .lc.in .lc-loop .vr,.lc.in .lc-loop .vl,.lc.in .lc-loop .h{transform:none}
+  .lc.in .lc-loop .head,.lc.in .lc-loop .track{opacity:1}
+  .lc.in .lc-pill{opacity:1;translate:none}
+
+  /* spotlight: the card whose step is "now" */
+  .lc-card.live{border-color:#6B5542;
+    box-shadow:0 0 0 1px rgba(217,140,74,.18),0 22px 46px -28px rgba(217,140,74,.55)}
+  .lc-card.accent.live{border-color:#3FA096;
+    box-shadow:0 0 0 1px rgba(63,160,150,.22),0 22px 46px -28px rgba(63,160,150,.6)}
+  .lc-card .lc-no{transition:color .5s,letter-spacing .5s}
+  .lc-card.live .lc-no{color:#F6B068}
+  .lc-card.accent.live .lc-no{color:#A9EDE4}
+  .lc-card.live .fx{opacity:1}
+  .lc-card.live .fx i{animation-play-state:running}
+  .lc-pill.live{background-color:#18484A;border-color:#3FA096;
+    box-shadow:0 0 0 4px rgba(63,160,150,.10),0 0 26px rgba(63,160,150,.28)}
+
+  /* paused (button) and parked (off screen / background tab) */
+  .lc.still *,.lc.still *::before,.lc.still *::after{animation:none!important}
+  .lc.still .fx{display:none}
+  .lc.away *,.lc.away *::before,.lc.away *::after{animation-play-state:paused!important}
+
+  @media (max-width:860px){
+    .lc-stage{padding-bottom:0}
+    .lc-grid{grid-template-columns:1fr 1fr;gap:20px}
+    .lc-loop{position:static;height:auto;margin-top:26px;text-align:center}
+    .lc-loop .ln,.lc-loop .head,.lc-loop .track{display:none}
+    .lc-pill{position:static;transform:none;display:inline-block;white-space:normal}
+    .lc-bar{margin-top:-20px}
+  }
+  @media (max-width:520px){
+    .lc-grid{grid-template-columns:1fr}
+  }
+
