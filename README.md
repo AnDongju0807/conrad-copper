@@ -9,6 +9,12 @@ This is the link to give the judges in the Award Force portal. The page carries
 `<meta name="robots" content="noindex, nofollow">`, so search engines leave it alone
 while anyone with the link can still open it — which is what the Conrad rules allow.
 
+GitLab copy: **https://gitlab.com/dj01090019386/conrad-copper**, published with GitLab Pages at
+**https://conrad-copper-c19dc3.gitlab.io/** (built by `.gitlab-ci.yml`). GitHub is the
+source of truth: `.github/workflows/sync-to-gitlab.yml` pushes every branch and tag to GitLab
+(force push, so anything changed only on GitLab is overwritten). It needs a repository secret
+`GITLAB_TOKEN` — a GitLab personal access token with the `write_repository` scope.
+
 ## What is in here
 
 | Path | What it is |

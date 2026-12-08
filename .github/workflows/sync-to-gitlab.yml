@@ -1,0 +1,88 @@
+# Copy this repository to GitLab every time something is pushed here.
+#
+# GitHub is the source of truth. Each push (any branch or tag) is sent to
+# https://gitlab.com/dj01090019386/conrad-copper with --force, so GitLab always
+# ends up identical to GitHub. Deleting a branch or tag here deletes it there.
+# "Run workflow" on the Actions tab re-sends every branch and tag at once.
+#
+# Needs one repository secret: GITLAB_TOKEN, a GitLab personal access token
+# with the write_repository scope. Until that secret exists the job is skipped.
+
+name: Sync to GitLab
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  delete:
+  workflow_dispatch:
+
+concurrency:
+  group: sync-to-gitlab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GITLAB_REPO: gitlab.com/dj01090019386/conrad-copper.git
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the GitLab token is set
+        id: token
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          if [ -z "$GITLAB_TOKEN" ]; then
+            echo "::warning::GITLAB_TOKEN secret is not set, so nothing was synced."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the full history
+        if: steps.token.outputs.ok == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push to GitLab
+        if: steps.token.outputs.ok == 'true'
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          DELETED: ${{ github.event.deleted }}
+          REF: ${{ github.ref }}
+          DELETE_REF: ${{ github.event.ref }}
+          DELETE_TYPE: ${{ github.event.ref_type }}
+        run: |
+          set -euo pipefail
+          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO}"
+
+          case "$EVENT" in
+            delete)
+              if [ "$DELETE_TYPE" = "tag" ]; then target="refs/tags/$DELETE_REF"; else target="refs/heads/$DELETE_REF"; fi
+              echo "Deleting $target on GitLab"
+              git push gitlab ":$target" || echo "::notice::$target was already absent on GitLab."
+              ;;
+            push)
+              if [ "$DELETED" = "true" ]; then
+                echo "Deleting $REF on GitLab"
+                git push gitlab ":$REF" || echo "::notice::$REF was already absent on GitLab."
+              else
+                echo "Pushing $REF to GitLab"
+                git push --force gitlab "${GITHUB_SHA}:${REF}"
+              fi
+              ;;
+            workflow_dispatch)
+              for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin | grep -vx HEAD); do
+                echo "Pushing branch $b"
+                git push --force gitlab "refs/remotes/origin/$b:refs/heads/$b"
+              done
+              git push --force gitlab --tags
+              ;;
+          esac

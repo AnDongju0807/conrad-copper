@@ -1,0 +1,14 @@
+# GitLab Pages: publish the static site (no build step) from the default branch.
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - mkdir -p .public
+    - cp index.html .nojekyll .public/
+    - cp -r assets .public/
+    - mv .public public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
