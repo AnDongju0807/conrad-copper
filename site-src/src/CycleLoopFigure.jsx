@@ -12,7 +12,7 @@ import './cycle-loop.css'
      card 4  liquid surface y=42%, pour stream x=50%
    A spotlight walks the cycle (~2.9 s per card, then the pill). It parks off
    screen, in a background tab and while the pointer is over the cards; the
-   Pause button stops it. Under prefers-reduced-motion it waits for Play. */
+   Pause button stops it. In read mode under prefers-reduced-motion it waits for Play. */
 
 const FX = [
   <>
@@ -48,11 +48,12 @@ function readSaved() {
 }
 
 export default function CycleLoopFigure() {
-  const { paused, reduce } = useMotion()
+  const { paused, reduce, cinema } = useMotion()
   const figRef = useRef(null)
   const [on, setOn] = useState(() => {
     const s = readSaved()
-    return s ? s === 'on' : !reduce && !paused
+    // cinema mode plays for everyone; read mode waits for Play under reduced motion
+    return s ? s === 'on' : !paused && (cinema || !reduce)
   })
   const [seen, setSeen] = useState(false)
   const [revealed, setRevealed] = useState(false)

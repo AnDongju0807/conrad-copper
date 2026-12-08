@@ -19,15 +19,14 @@
   // Decide the reading mode before first paint so nothing jumps.
   (function(){
     var d=document.documentElement, q=location.search, s=null;
-    try{ s=localStorage.getItem('cu-mode'); }catch(e){}
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var mode = /[?&]read\b/.test(q) ? 'read' : /[?&]cinema\b/.test(q) ? 'cinema' : (s || (reduce ? 'read' : 'cinema'));
+    try{ s=localStorage.getItem('cu-mode-v2'); }catch(e){}
+    var mode = /[?&]read\b/.test(q) ? 'read' : /[?&]cinema\b/.test(q) ? 'cinema' : (s || 'cinema');
     d.dataset.mode = mode;
   })();
 </script>
-  <script type="module" crossorigin src="./assets/build/index-DiY2Y56S.js"></script>
+  <script type="module" crossorigin src="./assets/build/index-n3-FMMxm.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/build/rolldown-runtime-BLXQ4ufn.js">
-  <link rel="stylesheet" crossorigin href="./assets/build/index-CyU-90-8.css">
+  <link rel="stylesheet" crossorigin href="./assets/build/index-C1nShRhV.css">
 </head>
 <body>
 <noscript>

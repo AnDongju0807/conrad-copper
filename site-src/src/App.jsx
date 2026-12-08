@@ -157,7 +157,8 @@ function useScenes(root) {
     if (!cinema) { cycleProgress.current = 4; return }
 
     /* ---- smooth scroll ---- */
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9 })
+    // reduced motion: keep the scenes, drop the inertial smooth scroll
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: !reduce })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
     const raf = (t) => lenis.raf(t * 1000)
@@ -169,8 +170,12 @@ function useScenes(root) {
     /* ---- hero: kinetic title ---- */
     const title = root.current.querySelector('[data-hero-title]')
     const split = SplitText.create(title, { type: 'chars,words', charsClass: 'ch' })
-    gsap.from(split.chars, { yPercent: 120, rotate: 12, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.018, delay: 0.15 })
-    gsap.from('[data-hero-fade], [data-hero-lede]', { y: 30, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.7 })
+    if (reduce) {
+      gsap.from([title, ...q('[data-hero-fade], [data-hero-lede]')], { opacity: 0, duration: 0.8, ease: 'power1.out', stagger: 0.08 })
+    } else {
+      gsap.from(split.chars, { yPercent: 120, rotate: 12, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.018, delay: 0.15 })
+      gsap.from('[data-hero-fade], [data-hero-lede]', { y: 30, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.7 })
+    }
     gsap.timeline({
       scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=60%', scrub: 0.6, pin: true, pinSpacing: true },
     })
@@ -330,6 +335,30 @@ function useScenes(root) {
   return reduce
 }
 
+/* ============================================================ reduced-motion notice
+   Cinema is the default for everyone. When the system asks for reduced motion,
+   say what was toned down and offer Read mode in one tap. */
+function CalmNotice() {
+  const { cinema, reduce, setMode } = useMotion()
+  const [gone, setGone] = useState(() => {
+    try { return localStorage.getItem('cu-calm-ok') === '1' } catch { return false }
+  })
+  if (!reduce || !cinema || gone) return null
+  const keep = () => {
+    try { localStorage.setItem('cu-calm-ok', '1') } catch { /* private mode */ }
+    setGone(true)
+  }
+  return (
+    <div className="calm-notice" role="region" aria-label="Motion preference">
+      <p>Your device asks for less motion, so smooth scrolling and flying titles are off. You can also read the whole page without scroll scenes.</p>
+      <div className="calm-actions">
+        <button type="button" className="calm-read" onClick={() => setMode('read')}>Switch to Read mode</button>
+        <button type="button" className="calm-keep" onClick={keep}>Keep cinematic</button>
+      </div>
+    </div>
+  )
+}
+
 /* ============================================================ app */
 function Page() {
   const root = useRef(null)
@@ -340,6 +369,7 @@ function Page() {
       <ShaderBackground />
       <div className="grain" aria-hidden="true" />
       <Header />
+      <CalmNotice />
       <main>
         <Hero />
         <Story />

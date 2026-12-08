@@ -471,6 +471,15 @@ tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--patina-b); }
 @keyframes vt-out { to { opacity: 0; filter: blur(10px); transform: scale(0.985); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(10px); transform: scale(1.015); } }
 
+/* --------------------------------------------------------------- reduced-motion notice (cinema) */
+.calm-notice { position: fixed; z-index: 60; left: var(--pad); bottom: 18px; max-width: min(440px, calc(100vw - 2 * var(--pad))); padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(127, 211, 201, 0.45); background: #0d1514; box-shadow: 0 24px 60px -24px #000; }
+.calm-notice p { margin: 0 0 12px; font-size: 0.86rem; line-height: 1.5; color: var(--text); }
+.calm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.calm-actions button { font: inherit; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+.calm-read { color: #08110f; background: var(--mint); border: 1px solid var(--mint); }
+.calm-keep { color: var(--text); background: transparent; border: 1px solid var(--line-2); }
+.calm-actions button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+
 /* --------------------------------------------------------------- reduced motion safety net */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }

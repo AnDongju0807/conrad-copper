@@ -671,7 +671,7 @@ export function Brand() {
               moves — is the scene everything else leads up to. Every scene can be read without the
               motion: the Read mode switch at the top lays the whole page out as one plain document,
               Pause motion stops anything that moves on its own, and visitors who ask their system
-              for reduced motion start in Read mode. Nothing here is estimated; where a figure is a
+              for reduced motion get native scrolling and a one-tap switch to Read mode. Nothing here is estimated; where a figure is a
               range, the range is shown.
             </p>
           </div>

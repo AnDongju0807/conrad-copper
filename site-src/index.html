@@ -19,9 +19,8 @@
   // Decide the reading mode before first paint so nothing jumps.
   (function(){
     var d=document.documentElement, q=location.search, s=null;
-    try{ s=localStorage.getItem('cu-mode'); }catch(e){}
-    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var mode = /[?&]read\b/.test(q) ? 'read' : /[?&]cinema\b/.test(q) ? 'cinema' : (s || (reduce ? 'read' : 'cinema'));
+    try{ s=localStorage.getItem('cu-mode-v2'); }catch(e){}
+    var mode = /[?&]read\b/.test(q) ? 'read' : /[?&]cinema\b/.test(q) ? 'cinema' : (s || 'cinema');
     d.dataset.mode = mode;
   })();
 </script>

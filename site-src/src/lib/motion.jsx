@@ -8,7 +8,9 @@ import { flushSync } from 'react-dom'
          cinema = scene-by-scene scroll storytelling (pins, horizontal tracks,
          smooth scroll). read = the same content as one plain document: no pins,
          no smooth scroll, nothing waits for the scroll position.
-         Visitors with prefers-reduced-motion start in read mode; they can opt in.
+         Everyone starts in cinema mode. Visitors with prefers-reduced-motion get a
+         calmer cinema (native scrolling, no flying entrances) and a notice that
+         offers read mode in one tap.
 
   paused true stops every ambient / autoplay animation (shader flow, 3D idle
          motion, grain, marquees, the cycle autoplay). Scroll-linked changes
@@ -41,7 +43,7 @@ export function MotionProvider({ children }) {
 
   const setMode = (next) => {
     const apply = () => {
-      try { localStorage.setItem('cu-mode', next) } catch (e) { /* private mode */ }
+      try { localStorage.setItem('cu-mode-v2', next) } catch (e) { /* private mode */ }
       setModeState(next)
       setPaused(next === 'read')
     }
