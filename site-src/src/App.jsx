@@ -335,30 +335,6 @@ function useScenes(root) {
   return reduce
 }
 
-/* ============================================================ reduced-motion notice
-   Cinema is the default for everyone. When the system asks for reduced motion,
-   say what was toned down and offer Read mode in one tap. */
-function CalmNotice() {
-  const { cinema, reduce, setMode } = useMotion()
-  const [gone, setGone] = useState(() => {
-    try { return localStorage.getItem('cu-calm-ok') === '1' } catch { return false }
-  })
-  if (!reduce || !cinema || gone) return null
-  const keep = () => {
-    try { localStorage.setItem('cu-calm-ok', '1') } catch { /* private mode */ }
-    setGone(true)
-  }
-  return (
-    <div className="calm-notice" role="region" aria-label="Motion preference">
-      <p>Your device asks for less motion, so smooth scrolling and flying titles are off. You can also read the whole page without scroll scenes.</p>
-      <div className="calm-actions">
-        <button type="button" className="calm-read" onClick={() => setMode('read')}>Switch to Read mode</button>
-        <button type="button" className="calm-keep" onClick={keep}>Keep cinematic</button>
-      </div>
-    </div>
-  )
-}
-
 /* ============================================================ app */
 function Page() {
   const root = useRef(null)
@@ -369,7 +345,6 @@ function Page() {
       <ShaderBackground />
       <div className="grain" aria-hidden="true" />
       <Header />
-      <CalmNotice />
       <main>
         <Hero />
         <Story />
