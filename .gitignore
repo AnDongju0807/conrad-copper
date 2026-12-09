@@ -6,3 +6,6 @@ desktop.ini
 # Editor / tooling
 .claude/
 *.tmp
+
+# Build tooling
+site-src/node_modules/

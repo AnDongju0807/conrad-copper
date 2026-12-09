@@ -13,24 +13,49 @@ while anyone with the link can still open it — which is what the Conrad rules 
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole site — markup, styles, animations and both data figures, in one file |
-| `assets/images/` | Photographic and 3D illustration images (see the disclosure note below) |
+| `index.html`, `assets/build/` | The cinematic site. **Generated** by `site-src/` — do not edit by hand |
+| `site-src/` | Source of the cinematic site (Vite + React, GSAP, Lenis, Motion, three.js / React Three Fiber) |
+| `classic/index.html` | The previous single-file version, kept as a plain fallback (linked from the footer and from `<noscript>`) |
+| `assets/images/` | Original PNG illustrations; `assets/images/web/` holds the WebP copies the site actually loads |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is |
 
-There is no build step and no dependency. Open `index.html` in a browser, or serve the
-folder with any static file server.
+GitHub Pages still serves the repository root with no build step: the build output is
+committed. After changing anything in `site-src/`:
+
+```bash
+cd site-src
+npm install
+npm run build      # writes ../index.html and ../assets/build/
+npm run dev        # local preview with hot reload
+```
+
+### How the page behaves
+
+- **Cinematic mode** (default): scene-by-scene scroll storytelling. The recovery cycle is a
+  pinned scene with a horizontal track; a 3D schematic bead (three.js `WebGPURenderer` with
+  TSL node materials, falling back to its WebGL 2 backend) shows LOAD, CAPTURE, RECOVER and
+  RELOAD as you scroll. The page background is a GLSL fragment shader on a raw WebGL canvas.
+- **Read mode** (header button, or `?read` in the URL): the same content as one plain
+  document, with no pins or smooth scroll. Visitors whose system asks for reduced motion
+  start here; they can opt in with the **Cinematic** button. The choice is remembered.
+- **Pause motion** stops everything that moves on its own (shader, 3D idle motion, grain,
+  marquees). Scroll-linked changes still follow the visitor's own scrolling.
+- **Index** opens a menu that jumps straight to any of the eleven scenes.
+- On low-power devices (phones with narrow screens, 4 or fewer CPU cores, Save-Data) or if
+  the shader cannot hold ~25 fps, the background becomes a static image. If 3D cannot start,
+  the cycle scene shows the four step illustrations instead.
 
 ## Before submitting the link
 
 - [ ] **Replace the placeholder team name.** The site currently reads `CUPRION`.
-      It appears in `<title>`, the meta description, the header logo, the Brand section
-      and the footer of `index.html`.
+      Search `site-src/` (`index.html`, `src/App.jsx`, `src/Sections.jsx`, `src/ui.jsx`)
+      and `classic/index.html`, then rebuild.
 - [ ] Paste the live Pages URL above into the Award Force submission.
 - [ ] Re-check the Sources section once Day 2 and Day 3 results are in.
 
 ## Editing
 
-Everything is in `index.html`. Useful anchors:
+Copy lives in `site-src/src/Sections.jsx` and `site-src/src/Cycle.jsx`. Useful anchors:
 
 - `#story` team story — mission, vision, values
 - `#model` innovation model — the four-step recovery cycle
